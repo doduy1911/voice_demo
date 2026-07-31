@@ -51,3 +51,4 @@ export VERTEX_MODEL="gemini-2.5-flash-lite"
 
 Gõ `/quit` để thoát. OmniVoice TTS sẽ được nối vào phase tiếp theo.
 # voice_demo
+# voice_demo
