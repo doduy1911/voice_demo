@@ -4,7 +4,7 @@ import os
 import time
 from pathlib import Path
 
-from text_chunker import chunk_sentences
+from stream_client import stream_to_audio
 
 
 MODEL_NAME = os.getenv("VERTEX_MODEL", "gemini-2.5-flash-lite")
@@ -95,19 +95,20 @@ def main() -> None:
         history[:] = history[-MAX_HISTORY_TURNS * 2 :]
         try:
             print("\nGemini: ", end="", flush=True)
-            answer_parts = []
             started_at = time.perf_counter()
-            first_token_at = None
-            for part in ask_vertex(client, history):
-                if first_token_at is None:
-                    first_token_at = time.perf_counter()
+            first_token_at = [None]
+
+            def show_text(part: str) -> None:
+                if first_token_at[0] is None:
+                    first_token_at[0] = time.perf_counter()
                     print(
-                        f"[TTFT: {first_token_at - started_at:.3f}s] ",
+                        f"[TTFT: {first_token_at[0] - started_at:.3f}s] ",
                         end="",
                         flush=True,
                     )
                 print(part, end="", flush=True)
-                answer_parts.append(part)
+
+            answer = stream_to_audio(ask_vertex(client, history), on_text=show_text)
             elapsed = time.perf_counter() - started_at
             print(f"\n[Total: {elapsed:.3f}s]")
         except Exception as error:
@@ -115,12 +116,7 @@ def main() -> None:
             print(f"\nVertex error: {error}")
             continue
 
-        answer = "".join(answer_parts).strip()
         history.append({"role": "model", "text": answer})
-        chunks = chunk_sentences(answer)
-        print(f"Chunks ({len(chunks)}):")
-        for index, chunk in enumerate(chunks, start=1):
-            print(f"  {index}. [+{elapsed:.3f}s] {chunk}")
 
 
 if __name__ == "__main__":

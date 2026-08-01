@@ -8,5 +8,11 @@ dependencies = [
     "flask>=3.1.0",
     "google-genai>=1.0.0",
     "omnivoice>=0.1.0",
+    "requests>=2.32.0",
     "soundfile>=0.13.1",
+]
+
+[project.optional-dependencies]
+client = [
+    "pyaudio>=0.2.14",
 ]

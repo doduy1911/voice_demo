@@ -11,6 +11,7 @@ wheels/
 
 # Demo-generated audio
 outputs/
+demo_output.wav
 
 # Local Google Cloud credentials
 vertex-sa.json
